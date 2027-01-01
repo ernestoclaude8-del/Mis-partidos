@@ -317,6 +317,655 @@
           "points": 0
         }
       ]
+    },
+    "imd": {
+      "season": "2026-2027",
+      "group": "E-01",
+      "updatedAt": "2027-01-01T19:24:34.361793+00:00",
+      "matches": [
+        {
+          "round": 1,
+          "home": "Madre de Dios",
+          "away": "UD Manantial",
+          "homeGoals": 3,
+          "awayGoals": 1,
+          "date": "2026-11-07",
+          "time": "12:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 1,
+          "home": "CD Tomona",
+          "away": "Borussia Donuts",
+          "homeGoals": 3,
+          "awayGoals": 6,
+          "date": "2026-11-07",
+          "time": "19:30",
+          "venue": "CD. SENDAI F7 - CESPED 1-C/ HIROSHIMA S/N"
+        },
+        {
+          "round": 1,
+          "home": "Manantial Promesas",
+          "away": "Atlético Pionero",
+          "homeGoals": 1,
+          "awayGoals": 13,
+          "date": "2026-11-08",
+          "time": "10:30",
+          "venue": "CD. SENDAI F7 - CESPED 2-C/ HIROSHIMA,S/N (SEVILLA ESTE)"
+        },
+        {
+          "round": 1,
+          "home": "Recreativo Alcosa",
+          "away": "Los Peruanos",
+          "homeGoals": 1,
+          "awayGoals": 1,
+          "date": "2026-11-06",
+          "time": "21:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 2,
+          "home": "UD Manantial",
+          "away": "Recreativo Alcosa",
+          "homeGoals": 1,
+          "awayGoals": 8,
+          "date": "2026-11-14",
+          "time": "10:00",
+          "venue": "CD. SENDAI F7 - CESPED 2-C/ HIROSHIMA,S/N (SEVILLA ESTE)"
+        },
+        {
+          "round": 2,
+          "home": "Borussia Donuts",
+          "away": "Madre de Dios",
+          "homeGoals": 1,
+          "awayGoals": 4,
+          "date": "2026-11-14",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 2,
+          "home": "Atlético Pionero",
+          "away": "CD Tomona",
+          "homeGoals": 2,
+          "awayGoals": 2,
+          "date": "2026-11-13",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 4-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 2,
+          "home": "Los Peruanos",
+          "away": "Manantial Promesas",
+          "homeGoals": 8,
+          "awayGoals": 1,
+          "date": "2026-11-13",
+          "time": "21:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 3,
+          "home": "CD Tomona",
+          "away": "Los Peruanos",
+          "homeGoals": 4,
+          "awayGoals": 4,
+          "date": "2026-11-21",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 1-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 3,
+          "home": "Recreativo Alcosa",
+          "away": "Manantial Promesas",
+          "homeGoals": 15,
+          "awayGoals": 0,
+          "date": "2026-11-20",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 4-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 3,
+          "home": "Madre de Dios",
+          "away": "Atlético Pionero",
+          "homeGoals": 3,
+          "awayGoals": 2,
+          "date": "2026-11-20",
+          "time": "21:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 3,
+          "home": "UD Manantial",
+          "away": "Borussia Donuts",
+          "homeGoals": 4,
+          "awayGoals": 5,
+          "date": "2026-11-21",
+          "time": "10:00",
+          "venue": "CD. SENDAI F7 - CESPED 1-C/ HIROSHIMA S/N"
+        },
+        {
+          "round": 4,
+          "home": "Los Peruanos",
+          "away": "Madre de Dios",
+          "homeGoals": 8,
+          "awayGoals": 1,
+          "date": "2026-11-27",
+          "time": "21:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 4,
+          "home": "Atlético Pionero",
+          "away": "UD Manantial",
+          "homeGoals": 8,
+          "awayGoals": 1,
+          "date": "2026-11-27",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 4-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 4,
+          "home": "Manantial Promesas",
+          "away": "CD Tomona",
+          "homeGoals": 0,
+          "awayGoals": 6,
+          "date": "2026-11-29",
+          "time": "10:30",
+          "venue": "CD. SENDAI F7 - CESPED 2-C/ HIROSHIMA,S/N (SEVILLA ESTE)"
+        },
+        {
+          "round": 4,
+          "home": "Borussia Donuts",
+          "away": "Recreativo Alcosa",
+          "homeGoals": 1,
+          "awayGoals": 3,
+          "date": "2026-11-28",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 5,
+          "home": "UD Manantial",
+          "away": "Los Peruanos",
+          "homeGoals": 3,
+          "awayGoals": 6,
+          "date": "2026-12-12",
+          "time": "10:00",
+          "venue": "CD. SENDAI F7 - CESPED 2-C/ HIROSHIMA,S/N (SEVILLA ESTE)"
+        },
+        {
+          "round": 5,
+          "home": "Madre de Dios",
+          "away": "Manantial Promesas",
+          "homeGoals": 5,
+          "awayGoals": 2,
+          "date": "2026-12-11",
+          "time": "21:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 5,
+          "home": "Recreativo Alcosa",
+          "away": "CD Tomona",
+          "homeGoals": 5,
+          "awayGoals": 4,
+          "date": "2026-12-11",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 4-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 5,
+          "home": "Borussia Donuts",
+          "away": "Atlético Pionero",
+          "homeGoals": 2,
+          "awayGoals": 5,
+          "date": "2026-12-12",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 6,
+          "home": "Recreativo Alcosa",
+          "away": "Atlético Pionero",
+          "homeGoals": 0,
+          "awayGoals": 1,
+          "date": "2026-12-18",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 4-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 6,
+          "home": "Manantial Promesas",
+          "away": "UD Manantial",
+          "homeGoals": 1,
+          "awayGoals": 1,
+          "date": "2026-12-20",
+          "time": "10:30",
+          "venue": "CD. SENDAI F7 - CESPED 2-C/ HIROSHIMA,S/N (SEVILLA ESTE)"
+        },
+        {
+          "round": 6,
+          "home": "CD Tomona",
+          "away": "Madre de Dios",
+          "homeGoals": 0,
+          "awayGoals": 3,
+          "date": "2026-12-18",
+          "time": "19:00",
+          "venue": "C.D. ALCOSA F7 CESPED PISTA C-AVDA. SENECA S/N"
+        },
+        {
+          "round": 6,
+          "home": "Los Peruanos",
+          "away": "Borussia Donuts",
+          "homeGoals": 6,
+          "awayGoals": 3,
+          "date": "2026-12-20",
+          "time": "17:00",
+          "venue": "CD. DEMETRIO PICHEL F7 PISTA 3-C/ CUEVA DE ALTAMIRA, S/N"
+        },
+        {
+          "round": 7,
+          "home": "Borussia Donuts",
+          "away": "Manantial Promesas",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-01-09",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 7,
+          "home": "Madre de Dios",
+          "away": "Recreativo Alcosa",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-01-08",
+          "time": "21:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 7,
+          "home": "UD Manantial",
+          "away": "CD Tomona",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-01-09",
+          "time": "10:00",
+          "venue": "CD. SENDAI F7 - CESPED 2-C/ HIROSHIMA,S/N (SEVILLA ESTE)"
+        },
+        {
+          "round": 7,
+          "home": "Atlético Pionero",
+          "away": "Los Peruanos",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-01-08",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 4-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 8,
+          "home": "UD Manantial",
+          "away": "Madre de Dios",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-01-16",
+          "time": "10:00",
+          "venue": "CD. SENDAI F7 - CESPED 2-C/ HIROSHIMA,S/N (SEVILLA ESTE)"
+        },
+        {
+          "round": 8,
+          "home": "Borussia Donuts",
+          "away": "CD Tomona",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-01-16",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 8,
+          "home": "Atlético Pionero",
+          "away": "Manantial Promesas",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-01-15",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 4-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 8,
+          "home": "Los Peruanos",
+          "away": "Recreativo Alcosa",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-01-15",
+          "time": "21:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 9,
+          "home": "Recreativo Alcosa",
+          "away": "UD Manantial",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-01-22",
+          "time": "19:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 4-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 9,
+          "home": "Madre de Dios",
+          "away": "Borussia Donuts",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-01-22",
+          "time": "21:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 9,
+          "home": "CD Tomona",
+          "away": "Atlético Pionero",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-01-23",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 9,
+          "home": "Manantial Promesas",
+          "away": "Los Peruanos",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-01-24",
+          "time": "10:30",
+          "venue": "CD. SENDAI F7 - CESPED 2-C/ HIROSHIMA,S/N (SEVILLA ESTE)"
+        },
+        {
+          "round": 10,
+          "home": "Los Peruanos",
+          "away": "CD Tomona",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-02-05",
+          "time": "21:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 10,
+          "home": "Manantial Promesas",
+          "away": "Recreativo Alcosa",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-02-07",
+          "time": "10:30",
+          "venue": "CD. SENDAI F7 - CESPED 2-C/ HIROSHIMA,S/N (SEVILLA ESTE)"
+        },
+        {
+          "round": 10,
+          "home": "Atlético Pionero",
+          "away": "Madre de Dios",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-02-05",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 4-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 10,
+          "home": "Borussia Donuts",
+          "away": "UD Manantial",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-02-06",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 11,
+          "home": "Madre de Dios",
+          "away": "Los Peruanos",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-02-12",
+          "time": "21:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 11,
+          "home": "UD Manantial",
+          "away": "Atlético Pionero",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-02-13",
+          "time": "10:00",
+          "venue": "CD. SENDAI F7 - CESPED 2-C/ HIROSHIMA,S/N (SEVILLA ESTE)"
+        },
+        {
+          "round": 11,
+          "home": "CD Tomona",
+          "away": "Manantial Promesas",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-02-13",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 11,
+          "home": "Recreativo Alcosa",
+          "away": "Borussia Donuts",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-02-12",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 4-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 12,
+          "home": "Los Peruanos",
+          "away": "UD Manantial",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-02-19",
+          "time": "21:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 12,
+          "home": "Manantial Promesas",
+          "away": "Madre de Dios",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-02-21",
+          "time": "10:30",
+          "venue": "CD. SENDAI F7 - CESPED 2-C/ HIROSHIMA,S/N (SEVILLA ESTE)"
+        },
+        {
+          "round": 12,
+          "home": "CD Tomona",
+          "away": "Recreativo Alcosa",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-02-20",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 12,
+          "home": "Atlético Pionero",
+          "away": "Borussia Donuts",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-02-19",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 4-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 13,
+          "home": "Atlético Pionero",
+          "away": "Recreativo Alcosa",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-03-05",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 4-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 13,
+          "home": "UD Manantial",
+          "away": "Manantial Promesas",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-03-06",
+          "time": "10:00",
+          "venue": "CD. SENDAI F7 - CESPED 2-C/ HIROSHIMA,S/N (SEVILLA ESTE)"
+        },
+        {
+          "round": 13,
+          "home": "Madre de Dios",
+          "away": "CD Tomona",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-03-05",
+          "time": "21:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 13,
+          "home": "Borussia Donuts",
+          "away": "Los Peruanos",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-03-06",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 14,
+          "home": "Manantial Promesas",
+          "away": "Borussia Donuts",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-03-14",
+          "time": "10:30",
+          "venue": "CD. SENDAI F7 - CESPED 2-C/ HIROSHIMA,S/N (SEVILLA ESTE)"
+        },
+        {
+          "round": 14,
+          "home": "Recreativo Alcosa",
+          "away": "Madre de Dios",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-03-12",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 4-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 14,
+          "home": "CD Tomona",
+          "away": "UD Manantial",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-03-13",
+          "time": "18:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        },
+        {
+          "round": 14,
+          "home": "Los Peruanos",
+          "away": "Atlético Pionero",
+          "homeGoals": null,
+          "awayGoals": null,
+          "date": "2027-03-12",
+          "time": "21:00",
+          "venue": "CD. ALCOSA F7 CESPED PISTA 3-AVDA. SENECA, S/N"
+        }
+      ],
+      "standings": [
+        {
+          "team": "Madre de Dios",
+          "played": 6,
+          "won": 5,
+          "drawn": 0,
+          "lost": 1,
+          "gf": 19,
+          "ga": 14,
+          "points": 15
+        },
+        {
+          "team": "Los Peruanos",
+          "played": 6,
+          "won": 4,
+          "drawn": 2,
+          "lost": 0,
+          "gf": 33,
+          "ga": 13,
+          "points": 14
+        },
+        {
+          "team": "Atlético Pionero",
+          "played": 6,
+          "won": 4,
+          "drawn": 1,
+          "lost": 1,
+          "gf": 31,
+          "ga": 9,
+          "points": 13
+        },
+        {
+          "team": "Recreativo Alcosa",
+          "played": 6,
+          "won": 4,
+          "drawn": 1,
+          "lost": 1,
+          "gf": 32,
+          "ga": 8,
+          "points": 13
+        },
+        {
+          "team": "Borussia Donuts",
+          "played": 6,
+          "won": 2,
+          "drawn": 0,
+          "lost": 4,
+          "gf": 18,
+          "ga": 25,
+          "points": 6
+        },
+        {
+          "team": "CD Tomona",
+          "played": 6,
+          "won": 1,
+          "drawn": 2,
+          "lost": 3,
+          "gf": 19,
+          "ga": 20,
+          "points": 2
+        },
+        {
+          "team": "UD Manantial",
+          "played": 6,
+          "won": 0,
+          "drawn": 1,
+          "lost": 5,
+          "gf": 11,
+          "ga": 31,
+          "points": 1
+        },
+        {
+          "team": "Manantial Promesas",
+          "played": 6,
+          "won": 0,
+          "drawn": 1,
+          "lost": 5,
+          "gf": 5,
+          "ga": 48,
+          "points": 1
+        }
+      ]
     }
   }
 }
