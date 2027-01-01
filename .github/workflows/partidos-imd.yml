@@ -151,7 +151,7 @@ jobs:
           with sync_playwright() as pw:
               browser = pw.chromium.launch()
               page = browser.new_page(locale="es-ES")
-              page.goto("https://imd.sevilla.org/apps/jjddmm_resultados/", wait_until="domcontentloaded", timeout=60000)
+              page.goto("https://imd.sevilla.org/apps/jjddmm_resultados/", wait_until="commit", timeout=90000)
               page.locator("#selprov").wait_for(timeout=30000)
               if page.locator("#selprov").input_value() != "2":
                   page.locator("#selprov").select_option("2")
