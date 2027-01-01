@@ -2,14 +2,23 @@ name: Partidos RFAF
 
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Prueba RFAF"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: write
 
+concurrency:
+  group: partidos-rfaf
+  cancel-in-progress: false
+
 jobs:
   actualizar:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +33,9 @@ jobs:
           python3 - <<'PY'
           from playwright.sync_api import sync_playwright
           from datetime import datetime, timezone
+          from urllib.parse import urlparse, parse_qs
           import json
+          import re
 
           nombres = {
               "SEVILLAFCSAD": "Sevilla FC",
@@ -42,161 +53,182 @@ jobs:
               "CDMAIRENAB": "Mairena B",
               "BORMUJOSGSPORTFSCIUDADINMOBILIARIAC": "Bormujos Gsport C"
           }
+          calendario = {'1': [['Sevilla FC', 'Rociera'], ['Bormujos Gsport C', 'Calavera B'], ['Soleá B', 'Pino Montano B'], ['Centro Histórico C', 'Mairena B'], ['Poli. Alcosa B', 'Nervión B'], ['Bellavista B', 'La Barrera C'], ['San Roque C', 'Rinconada C']], '2': [['Calavera B', 'Bellavista B'], ['Rinconada C', 'Centro Histórico C'], ['Nervión B', 'San Roque C'], ['Pino Montano B', 'Poli. Alcosa B'], ['Mairena B', 'Sevilla FC'], ['Rociera', 'Bormujos Gsport C'], ['La Barrera C', 'Soleá B']], '3': [['Sevilla FC', 'Rinconada C'], ['Soleá B', 'Calavera B'], ['Centro Histórico C', 'Nervión B'], ['Rociera', 'Mairena B'], ['Poli. Alcosa B', 'La Barrera C'], ['Bormujos Gsport C', 'Bellavista B'], ['San Roque C', 'Pino Montano B']], '4': [['Pino Montano B', 'Centro Histórico C'], ['Bellavista B', 'Soleá B'], ['Rinconada C', 'Rociera'], ['Calavera B', 'Poli. Alcosa B'], ['Nervión B', 'Sevilla FC'], ['La Barrera C', 'San Roque C'], ['Mairena B', 'Bormujos Gsport C']], '5': [['Bormujos Gsport C', 'Soleá B'], ['Rociera', 'Nervión B'], ['Centro Histórico C', 'La Barrera C'], ['San Roque C', 'Calavera B'], ['Poli. Alcosa B', 'Bellavista B'], ['Sevilla FC', 'Pino Montano B'], ['Mairena B', 'Rinconada C']], '6': [['Calavera B', 'Centro Histórico C'], ['Bellavista B', 'San Roque C'], ['Soleá B', 'Poli. Alcosa B'], ['Nervión B', 'Mairena B'], ['Rinconada C', 'Bormujos Gsport C'], ['La Barrera C', 'Sevilla FC'], ['Pino Montano B', 'Rociera']], '7': [['San Roque C', 'Soleá B'], ['Sevilla FC', 'Calavera B'], ['Bormujos Gsport C', 'Poli. Alcosa B'], ['Centro Histórico C', 'Bellavista B'], ['Rociera', 'La Barrera C'], ['Rinconada C', 'Nervión B'], ['Mairena B', 'Pino Montano B']], '8': [['Pino Montano B', 'Rinconada C'], ['Calavera B', 'Rociera'], ['Soleá B', 'Centro Histórico C'], ['Nervión B', 'Bormujos Gsport C'], ['Bellavista B', 'Sevilla FC'], ['Poli. Alcosa B', 'San Roque C'], ['La Barrera C', 'Mairena B']], '9': [['Rinconada C', 'La Barrera C'], ['Bormujos Gsport C', 'San Roque C'], ['Centro Histórico C', 'Poli. Alcosa B'], ['Mairena B', 'Calavera B'], ['Rociera', 'Bellavista B'], ['Nervión B', 'Pino Montano B'], ['Sevilla FC', 'Soleá B']], '10': [['Soleá B', 'Rociera'], ['Calavera B', 'Rinconada C'], ['Bellavista B', 'Mairena B'], ['Poli. Alcosa B', 'Sevilla FC'], ['Pino Montano B', 'Bormujos Gsport C'], ['La Barrera C', 'Nervión B'], ['San Roque C', 'Centro Histórico C']], '11': [['Sevilla FC', 'San Roque C'], ['Rociera', 'Poli. Alcosa B'], ['Pino Montano B', 'La Barrera C'], ['Rinconada C', 'Bellavista B'], ['Mairena B', 'Soleá B'], ['Bormujos Gsport C', 'Centro Histórico C'], ['Nervión B', 'Calavera B']], '12': [['Bellavista B', 'Nervión B'], ['Bormujos Gsport C', 'La Barrera C'], ['Poli. Alcosa B', 'Mairena B'], ['Calavera B', 'Pino Montano B'], ['San Roque C', 'Rociera'], ['Soleá B', 'Rinconada C'], ['Centro Histórico C', 'Sevilla FC']], '13': [['La Barrera C', 'Calavera B'], ['Pino Montano B', 'Bellavista B'], ['Nervión B', 'Soleá B'], ['Rinconada C', 'Poli. Alcosa B'], ['Mairena B', 'San Roque C'], ['Rociera', 'Centro Histórico C'], ['Sevilla FC', 'Bormujos Gsport C']], '14': [['Rociera', 'Sevilla FC'], ['Mairena B', 'Centro Histórico C'], ['Rinconada C', 'San Roque C'], ['Nervión B', 'Poli. Alcosa B'], ['Pino Montano B', 'Soleá B'], ['La Barrera C', 'Bellavista B'], ['Calavera B', 'Bormujos Gsport C']], '15': [['Bormujos Gsport C', 'Rociera'], ['Sevilla FC', 'Mairena B'], ['Centro Histórico C', 'Rinconada C'], ['San Roque C', 'Nervión B'], ['Poli. Alcosa B', 'Pino Montano B'], ['Soleá B', 'La Barrera C'], ['Bellavista B', 'Calavera B']], '16': [['Mairena B', 'Rociera'], ['Rinconada C', 'Sevilla FC'], ['Nervión B', 'Centro Histórico C'], ['Pino Montano B', 'San Roque C'], ['La Barrera C', 'Poli. Alcosa B'], ['Calavera B', 'Soleá B'], ['Bellavista B', 'Bormujos Gsport C']], '17': [['Bormujos Gsport C', 'Mairena B'], ['Rociera', 'Rinconada C'], ['Sevilla FC', 'Nervión B'], ['Centro Histórico C', 'Pino Montano B'], ['San Roque C', 'La Barrera C'], ['Poli. Alcosa B', 'Calavera B'], ['Soleá B', 'Bellavista B']], '18': [['Rinconada C', 'Mairena B'], ['Nervión B', 'Rociera'], ['Pino Montano B', 'Sevilla FC'], ['La Barrera C', 'Centro Histórico C'], ['Calavera B', 'San Roque C'], ['Bellavista B', 'Poli. Alcosa B'], ['Soleá B', 'Bormujos Gsport C']], '19': [['Bormujos Gsport C', 'Rinconada C'], ['Mairena B', 'Nervión B'], ['Rociera', 'Pino Montano B'], ['Sevilla FC', 'La Barrera C'], ['Centro Histórico C', 'Calavera B'], ['Poli. Alcosa B', 'Soleá B'], ['San Roque C', 'Bellavista B']], '20': [['Nervión B', 'Rinconada C'], ['Pino Montano B', 'Mairena B'], ['La Barrera C', 'Rociera'], ['Calavera B', 'Sevilla FC'], ['Bellavista B', 'Centro Histórico C'], ['Soleá B', 'San Roque C'], ['Poli. Alcosa B', 'Bormujos Gsport C']], '21': [['Bormujos Gsport C', 'Nervión B'], ['Rinconada C', 'Pino Montano B'], ['Mairena B', 'La Barrera C'], ['Rociera', 'Calavera B'], ['Sevilla FC', 'Bellavista B'], ['Centro Histórico C', 'Soleá B'], ['San Roque C', 'Poli. Alcosa B']], '22': [['Pino Montano B', 'Nervión B'], ['La Barrera C', 'Rinconada C'], ['Calavera B', 'Mairena B'], ['Bellavista B', 'Rociera'], ['Soleá B', 'Sevilla FC'], ['Poli. Alcosa B', 'Centro Histórico C'], ['San Roque C', 'Bormujos Gsport C']], '23': [['Bormujos Gsport C', 'Pino Montano B'], ['Nervión B', 'La Barrera C'], ['Rinconada C', 'Calavera B'], ['Mairena B', 'Bellavista B'], ['Rociera', 'Soleá B'], ['Sevilla FC', 'Poli. Alcosa B'], ['Centro Histórico C', 'San Roque C']], '24': [['La Barrera C', 'Pino Montano B'], ['Calavera B', 'Nervión B'], ['Bellavista B', 'Rinconada C'], ['Soleá B', 'Mairena B'], ['Poli. Alcosa B', 'Rociera'], ['San Roque C', 'Sevilla FC'], ['Centro Histórico C', 'Bormujos Gsport C']], '25': [['La Barrera C', 'Bormujos Gsport C'], ['Pino Montano B', 'Calavera B'], ['Nervión B', 'Bellavista B'], ['Rinconada C', 'Soleá B'], ['Mairena B', 'Poli. Alcosa B'], ['Rociera', 'San Roque C'], ['Sevilla FC', 'Centro Histórico C']], '26': [['Calavera B', 'La Barrera C'], ['Bellavista B', 'Pino Montano B'], ['Soleá B', 'Nervión B'], ['Poli. Alcosa B', 'Rinconada C'], ['San Roque C', 'Mairena B'], ['Centro Histórico C', 'Rociera'], ['Bormujos Gsport C', 'Sevilla FC']]}
 
-          jornada = 12
+          with open("resultados.json", encoding="utf-8") as f:
+              datos = json.load(f)
+          liga = datos["leagues"]["rfaf"]
+          if liga.get("season") != "2026-2027" or liga.get("group") != "9":
+              raise SystemExit("Competición incorrecta")
+
+          lector = r'''
+          ({nombres, jornada}) => {
+            const normalizar = s => s.normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')
+              .toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+            const visible = e =>
+              e.getClientRects().length &&
+              getComputedStyle(e).visibility !== 'hidden';
+
+            function texto(n) {
+              if (n.nodeType === 3) return n.textContent;
+              if (n.nodeType !== 1 || !visible(n) ||
+                  n.matches('script,style,svg')) return '';
+
+              const pseudo = s => {
+                const c = getComputedStyle(n,s).content;
+                const v = c.replace(/^["']|["']$/g,'');
+                return /^\d+$/.test(v) ? v : '';
+              };
+
+              return pseudo('::before') +
+                Array.from(n.childNodes).map(texto).join('') +
+                pseudo('::after');
+            }
+
+            let equipos = [...document.querySelectorAll(
+              'a,span,div,td,p'
+            )].filter(e => visible(e) &&
+              nombres[normalizar(e.innerText || '')]);
+
+            equipos = equipos.filter(e =>
+              !equipos.some(x => x !== e && e.contains(x))
+            );
+
+            const partidos = new Map();
+
+            for (const e of equipos) {
+              let c = e.parentElement;
+              while (c && c !== document.body) {
+                const dos = equipos.filter(x => c.contains(x));
+                if (dos.length > 2) break;
+
+                const t = c.innerText || '';
+                const fecha = t.match(/\b(\d{2})-(\d{2})-(202[67])\b/);
+                const hora = t.match(/\b([01]\d|2[0-3]):[0-5]\d\b/);
+
+                if (dos.length === 2 && fecha) {
+                  const home = nombres[normalizar(dos[0].innerText)];
+                  const away = nombres[normalizar(dos[1].innerText)];
+                  if (home === away) break;
+
+                  const marcadores = new Set();
+
+                  for (const x of c.querySelectorAll(
+                    'div,span,strong,b,h3,h4,td,p,i'
+                  )) {
+                    const m = texto(x).trim().match(
+                      /^(\d{1,2})\s*[-–]\s*(\d{1,2})$/
+                    );
+                    if (m) marcadores.add(m[1]+'-'+m[2]);
+                  }
+
+                  if (marcadores.size > 1)
+                    throw new Error('Marcador ambiguo: '+home);
+
+                  const partido = {
+                    round: jornada,
+                    home,
+                    away,
+                    date: fecha[3]+'-'+fecha[2]+'-'+fecha[1]
+                  };
+
+                  if (hora) partido.time = hora[0];
+
+                  const campo = t.split(/\r?\n/).map(s => s.trim())
+                    .find(s => /\(F11\s*-\s*F7\)/i.test(s)
+                      && !/árbitro|arbitro/i.test(s) && s.length <= 160);
+                  if (campo) partido.venue = campo;
+
+                  if (marcadores.size === 1) {
+                    const [g,v] = [...marcadores][0].split('-').map(Number);
+                    partido.homeGoals = g;
+                    partido.awayGoals = v;
+                  }
+
+                  partidos.set(home+'|'+away, partido);
+                  break;
+                }
+                c = c.parentElement;
+              }
+            }
+
+            return [...partidos.values()];
+          }
+          '''
+
+          def clave(m):
+              return int(m["round"]), m["home"], m["away"]
+
+          def verificar(partidos, jornada):
+              esperados = {tuple(x) for x in calendario[str(jornada)]}
+              pares = {(m["home"],m["away"]) for m in partidos}
+              if len(partidos) != 7 or pares != esperados:
+                  raise ValueError(f"Jornada {jornada}: calendario no coincide o incompleto")
+              for m in partidos:
+                  datetime.fromisoformat(m["date"])
+                  if "homeGoals" in m or "awayGoals" in m:
+                      if not all(isinstance(m.get(k), int) and 0 <= m[k] <= 99
+                                 for k in ("homeGoals","awayGoals")):
+                          raise ValueError("Marcador inválido")
+
+          base = "https://www.rfaf.es/pnfg/NPcd/"
+          consulta = "cod_primaria=1000120&CodTemporada=22&CodGrupo=48466256&CodCompeticion=48466247"
+          clasificacion = base+"NFG_VisClasificacion?cod_primaria=1000120&codcompeticion=48466247&codgrupo=48466256&codtemporada=22"
+          actualizados = {}
+          avisos = []
 
           with sync_playwright() as p:
               browser = p.chromium.launch(headless=True)
               page = browser.new_page(locale="es-ES")
-              page.goto(
-                  "https://www.rfaf.es/",
-                  wait_until="domcontentloaded"
-              )
+              page.goto("https://www.rfaf.es/", wait_until="domcontentloaded", timeout=60000)
               page.wait_for_timeout(3000)
-
-              page.goto(
-                  f"https://www.rfaf.es/pnfg/NPcd/NFG_CmpJornada?cod_primaria=1000120&CodTemporada=22&CodGrupo=48466256&CodCompeticion=48466247&CodJornada={jornada}",
-                  wait_until="domcontentloaded"
-              )
-              page.wait_for_timeout(3000)
-
-              partidos = page.evaluate(r"""
-              ({nombres, jornada}) => {
-                const normalizar = s => s.normalize('NFD')
-                  .replace(/[\u0300-\u036f]/g, '')
-                  .toUpperCase().replace(/[^A-Z0-9]/g, '');
-
-                const visible = e =>
-                  e.getClientRects().length &&
-                  getComputedStyle(e).visibility !== 'hidden';
-
-                function texto(n) {
-                  if (n.nodeType === 3) return n.textContent;
-                  if (n.nodeType !== 1 || !visible(n) ||
-                      n.matches('script,style,svg')) return '';
-
-                  const pseudo = s => {
-                    const c = getComputedStyle(n,s).content;
-                    const v = c.replace(/^["']|["']$/g,'');
-                    return /^\d+$/.test(v) ? v : '';
-                  };
-
-                  return pseudo('::before') +
-                    Array.from(n.childNodes).map(texto).join('') +
-                    pseudo('::after');
-                }
-
-                let equipos = [...document.querySelectorAll(
-                  'a,span,div,td,p'
-                )].filter(e => visible(e) &&
-                  nombres[normalizar(e.innerText || '')]);
-
-                equipos = equipos.filter(e =>
-                  !equipos.some(x => x !== e && e.contains(x))
-                );
-
-                const partidos = new Map();
-
-                for (const e of equipos) {
-                  let c = e.parentElement;
-
-                  while (c && c !== document.body) {
-                    const dos = equipos.filter(x => c.contains(x));
-
-                    if (dos.length > 2) break;
-
-                    const t = c.innerText || '';
-                    const fecha = t.match(/\b(\d{2})-(\d{2})-(202[67])\b/);
-                    const hora = t.match(/\b([01]\d|2[0-3]):[0-5]\d\b/);
-
-                    if (dos.length === 2 && fecha) {
-                      const home = nombres[normalizar(dos[0].innerText)];
-                      const away = nombres[normalizar(dos[1].innerText)];
-                      if (home === away) break;
-
-                      const marcadores = new Set();
-
-                      for (const x of c.querySelectorAll(
-                        'div,span,strong,b,h3,h4,td,p,i'
-                      )) {
-                        const m = texto(x).trim().match(
-                          /^(\d{1,2})\s*[-–]\s*(\d{1,2})$/
-                        );
-                        if (m) marcadores.add(m[1]+'-'+m[2]);
-                      }
-
-                      if (marcadores.size > 1)
-                        throw new Error('Marcador ambiguo: '+home);
-
-                      const partido = {
-                        round: jornada,
-                        home,
-                        away,
-                        date: fecha[3]+'-'+fecha[2]+'-'+fecha[1]
-                      };
-
-                      if (hora) partido.time = hora[0];
-
-                      if (marcadores.size === 1) {
-                        const [g,v] = [...marcadores][0].split('-').map(Number);
-                        partido.homeGoals = g;
-                        partido.awayGoals = v;
-                      }
-
-                      partidos.set(home+'|'+away, partido);
-                      break;
-                    }
-                    c = c.parentElement;
-                  }
-                }
-
-                return [...partidos.values()];
-              }
-              """, {"nombres": nombres, "jornada": jornada})
-
+              page.goto(clasificacion,wait_until="domcontentloaded",timeout=60000)
+              pagina = page.locator("body").inner_text()
+              if "POLIDEPORTIVO ALCOSA" not in pagina.upper():
+                  raise SystemExit("No se pudo acceder a la clasificación pública")
+              page.get_by_text(re.compile(r"^\s*ver resultados\s*$",re.I)).first.click(timeout=20000)
+              page.wait_for_url(re.compile("NFG_CmpJornada"),timeout=20000)
+              parametros = {k.lower():v for k,v in parse_qs(urlparse(page.url).query).items()}
+              actual = int(parametros["codjornada"][0])
+              if not 1 <= actual <= 26:
+                  raise SystemExit("Jornada oficial desconocida")
+              jornadas = sorted({j for j in (actual-1,actual,actual+1) if 1 <= j <= 26})
+              print("Jornada oficial:",actual,"; consultando:",jornadas)
+              for j in jornadas:
+                  try:
+                      page.goto(base+"NFG_CmpJornada?"+consulta+f"&CodJornada={j}",
+                                wait_until="domcontentloaded",timeout=60000)
+                      page.wait_for_timeout(3000)
+                      if "NFG_CmpJornada" not in page.url:
+                          raise ValueError("No se pudo abrir la jornada pública")
+                      partidos = page.evaluate(lector,{"nombres":nombres,"jornada":j})
+                      verificar(partidos,j)
+                      for m in partidos:
+                          actualizados[clave(m)] = m
+                      print(f"Jornada {j}: {len(partidos)} partidos, "
+                            f"{sum('homeGoals' in m for m in partidos)} marcadores publicados")
+                  except Exception as e:
+                      avisos.append(j)
+                      print(f"::warning::Jornada {j} no verificada; se conservan los datos anteriores ({type(e).__name__})")
               browser.close()
 
-          if len(partidos) != 7:
-              raise SystemExit(
-                  f"Partidos incompletos: {len(partidos)}"
-              )
+          if not actualizados:
+              raise SystemExit("No se pudo verificar ninguna jornada")
 
-          esperados = {
-              "Bellavista B": (3, 2),
-              "Bormujos Gsport C": (0, 6),
-              "Poli. Alcosa B": (9, 0),
-              "Calavera B": (1, 1),
-              "San Roque C": (0, 2),
-              "Soleá B": (10, 1),
-              "Centro Histórico C": (1, 7)
-          }
+          # Mantener resultados anteriores si una jornada falla o un marcador desaparece.
+          previos = {clave(m):m for m in liga.get("matches",[])}
+          for k,m in actualizados.items():
+              previos[k] = {**previos.get(k,{}),**m}
 
-          for partido in partidos:
-              marcador = (
-                  partido.get("homeGoals"),
-                  partido.get("awayGoals")
-              )
-              if esperados.get(partido["home"]) != marcador:
-                  raise SystemExit(
-                      "No coincide: " + partido["home"]
-                  )
-
-          with open("resultados.json", encoding="utf-8") as f:
-              datos = json.load(f)
-
-          liga = datos["leagues"]["rfaf"]
-
-          liga["matches"] = [
-              m for m in liga.get("matches", [])
-              if m["round"] != jornada
-          ] + partidos
-
+          liga["matches"] = sorted(previos.values(),key=clave)
           liga["updatedAt"] = datetime.now(timezone.utc).isoformat()
-
-          with open("resultados.json", "w", encoding="utf-8") as f:
-              json.dump(datos, f, ensure_ascii=False, indent=2)
-
-          print("7 PARTIDOS VERIFICADOS CORRECTAMENTE")
+          with open("resultados.json","w",encoding="utf-8") as f:
+              json.dump(datos,f,ensure_ascii=False,indent=2)
+          print("Datos de partidos guardados:",len(actualizados))
+          if avisos:
+              print("Jornadas no verificadas:",avisos)
           PY
 
       - name: Guardar partidos
@@ -204,5 +236,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add resultados.json
-          git commit -m "Actualizar partidos RFAF" || exit 0
-          git push
+          if git diff --cached --quiet; then
+            echo "Sin cambios"
+          else
+            git commit -m "Actualizar partidos RFAF"
+            git push
+          fi
