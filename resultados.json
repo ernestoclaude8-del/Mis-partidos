@@ -4,8 +4,72 @@
     "rfaf": {
       "season": "2026-2027",
       "group": "9",
-      "updatedAt": "2027-01-01T12:55:59.375510+00:00",
-      "matches": [],
+      "updatedAt": "2027-01-01T13:06:37.888763+00:00",
+      "matches": [
+        {
+          "round": 12,
+          "home": "Bellavista B",
+          "away": "Nervión B",
+          "date": "2026-12-19",
+          "time": "10:00",
+          "homeGoals": 3,
+          "awayGoals": 2
+        },
+        {
+          "round": 12,
+          "home": "Bormujos Gsport C",
+          "away": "La Barrera C",
+          "date": "2026-12-19",
+          "time": "11:15",
+          "homeGoals": 0,
+          "awayGoals": 6
+        },
+        {
+          "round": 12,
+          "home": "Poli. Alcosa B",
+          "away": "Mairena B",
+          "date": "2026-12-19",
+          "time": "13:00",
+          "homeGoals": 9,
+          "awayGoals": 0
+        },
+        {
+          "round": 12,
+          "home": "Calavera B",
+          "away": "Pino Montano B",
+          "date": "2026-12-19",
+          "time": "13:15",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "round": 12,
+          "home": "San Roque C",
+          "away": "Rociera",
+          "date": "2026-12-19",
+          "time": "14:25",
+          "homeGoals": 0,
+          "awayGoals": 2
+        },
+        {
+          "round": 12,
+          "home": "Soleá B",
+          "away": "Rinconada C",
+          "date": "2026-12-19",
+          "time": "16:00",
+          "homeGoals": 10,
+          "awayGoals": 1
+        },
+        {
+          "round": 12,
+          "home": "Centro Histórico C",
+          "away": "Sevilla FC",
+          "date": "2026-12-20",
+          "time": "12:00",
+          "homeGoals": 1,
+          "awayGoals": 7
+        }
+      ],
       "standings": [
         {
           "team": "Sevilla FC",
