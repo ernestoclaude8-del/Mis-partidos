@@ -184,14 +184,9 @@ jobs:
               page = browser.new_page(locale="es-ES")
               page.goto("https://www.rfaf.es/", wait_until="domcontentloaded", timeout=60000)
               page.wait_for_timeout(3000)
-              page.goto(clasificacion,wait_until="domcontentloaded",timeout=60000)
-              pagina = page.locator("body").inner_text()
-              if "POLIDEPORTIVO ALCOSA" not in pagina.upper():
-                  raise SystemExit("No se pudo acceder a la clasificación pública")
-              page.get_by_text(re.compile(r"^\s*ver resultados\s*$",re.I)).first.click(timeout=20000)
-              page.wait_for_url(re.compile("NFG_CmpJornada"),timeout=20000)
-              parametros = {k.lower():v for k,v in parse_qs(urlparse(page.url).query).items()}
-              actual = int(parametros["codjornada"][0])
+              # La clasificación ya se obtiene en Prueba RFAF.
+              # Usar el máximo de partidos jugados como estimación de la jornada.
+              actual = max(int(fila["played"]) for fila in liga["standings"])
               if not 1 <= actual <= 26:
                   raise SystemExit("Jornada oficial desconocida")
               jornadas = sorted({j for j in (actual-1,actual,actual+1) if 1 <= j <= 26})
