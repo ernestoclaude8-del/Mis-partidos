@@ -1,0 +1,208 @@
+name: Partidos IMD
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: partidos-imd
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar navegador
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Obtener calendario y clasificacion IMD
+        run: |
+          python3 - <<'PY'
+          import json, re, unicodedata
+          from pathlib import Path
+          from datetime import datetime, timezone
+          from playwright.sync_api import sync_playwright
+
+          def norm(s):
+              s = unicodedata.normalize("NFKD", s.upper())
+              return re.sub(r"[^A-Z0-9]", "", "".join(c for c in s if not unicodedata.combining(c)))
+
+          names = {
+              "ATLÉTICO PIONERO": "Atlético Pionero",
+              "CD MADRE DE DIOS": "Madre de Dios",
+              "LOS PERUANOS": "Los Peruanos",
+              "CD RECREATIVO ALCOSA": "Recreativo Alcosa",
+              "BORUSSIA DONUTS": "Borussia Donuts",
+              "CD TOMONA": "CD Tomona",
+              "UD.MANANTIAL": "UD Manantial",
+              "C.D.MANANTIAL PROMESAS": "Manantial Promesas",
+          }
+          aliases = {norm(k): v for k, v in names.items()}
+          teams = set(names.values())
+
+          def team(s):
+              key = norm(s)
+              if key not in aliases:
+                  raise ValueError(f"Equipo desconocido: {s}")
+              return aliases[key]
+
+          def tables(page):
+              return page.locator("table").evaluate_all("""ts => ts.filter(t => t.getClientRects().length).map(t =>
+                Array.from(t.rows).map(r => Array.from(r.cells).map(c => c.innerText.trim()))
+              )""")
+
+          def identity(page):
+              row = page.get_by_role("row", name=re.compile(r"^ATLÉTICO PIONERO\s+FUTBOL SIETE\s+CADETE MIXTO\s+ESTE\s+E-01$"))
+              row.wait_for(timeout=30000)
+              if "2026-2027" not in page.locator("#selcom").input_value():
+                  raise ValueError("Temporada incorrecta")
+              if page.locator("#selprov").input_value() != "2":
+                  raise ValueError("No son resultados definitivos")
+
+          def select_rounds(page):
+              page.get_by_role("combobox").nth(2).select_option(label="Todas")
+              page.get_by_role("row", name=re.compile(r"^Jornada Nº\.\s*14\s*\(")).wait_for(timeout=30000)
+              identity(page)
+
+          def read_matches(rows):
+              matches = []
+              rounds = set()
+              for table in rows:
+                  if len(table) < 2 or not table[0]:
+                      continue
+                  m = re.fullmatch(r"Jornada Nº\.\s*(\d+)\s*\(Resultados Definitivos\)", table[0][0], re.I)
+                  if not m or table[1][:5] != ["Fecha", "Hora", "Equipo Local", "Equipo Visitante", "Resultado"]:
+                      continue
+                  rnd = int(m.group(1))
+                  if rnd in rounds:
+                      raise ValueError("Jornada duplicada")
+                  rounds.add(rnd)
+                  seen = set()
+                  for row in table[2:]:
+                      if len(row) != 8:
+                          raise ValueError(f"Fila inesperada jornada {rnd}: {row}")
+                      date, time, home, away, score, venue, _, observation = row
+                      home, away = team(home), team(away)
+                      if home == away or home in seen or away in seen:
+                          raise ValueError(f"Equipos repetidos jornada {rnd}")
+                      seen.update((home, away))
+                      item = {"round": rnd, "home": home, "away": away, "homeGoals": None, "awayGoals": None}
+                      if date and date != "-":
+                          item["date"] = datetime.strptime(date, "%d/%m/%Y").date().isoformat()
+                      if time and time != "-":
+                          item["time"] = datetime.strptime(time, "%H:%M").strftime("%H:%M")
+                      if venue and venue != "-":
+                          item["venue"] = venue
+                      score_match = re.fullmatch(r"(\d+)\s*[-–]\s*(\d+)", score)
+                      if score_match:
+                          item["homeGoals"], item["awayGoals"] = map(int, score_match.groups())
+                      elif score.strip() not in ("", "-", "--", "- -"):
+                          raise ValueError(f"Marcador especial, revisar manualmente: {score}")
+                      # A pending fixture has no score, not 0-0.
+                      matches.append(item)
+                  if seen != teams:
+                      raise ValueError(f"Jornada incompleta: {rnd}")
+              if rounds != set(range(1, 15)) or len(matches) != 56:
+                  raise ValueError(f"Calendario incompleto: {len(rounds)} jornadas, {len(matches)} partidos")
+              # Ensure calendar is compatible with the fixtures embedded in the current app.
+              html = Path("index.html").read_text(encoding="utf-8")
+              pr = re.search(r"const PR=`([^`]+)`", html)
+              pnames = re.search(r"const P=\[([^\]]+)\]", html)
+              if not pr or not pnames:
+                  raise ValueError("No se pudo verificar el calendario de la app")
+              app_names = re.findall(r"'([^']+)'", pnames[1])
+              expected = {(i, app_names[int(f.split(".")[0])], app_names[int(f.split(".")[1])])
+                          for i, round_ in enumerate(pr[1].split("|"), 1) for f in round_.split()}
+              if {(m["round"], m["home"], m["away"]) for m in matches} != expected:
+                  raise ValueError("El calendario IMD ha cambiado respecto a la app; revisar antes de guardar")
+              return matches
+
+          def read_standings(rows):
+              for table in rows:
+                  if len(table) < 2 or table[1] != ["Equipo", "PJ", "PG", "PE", "PP", "PNP", "TF", "TC", "Puntos"]:
+                      continue
+                  if not re.fullmatch(r"Jornada Nº\.\s*\d+\s*\(Resultados Definitivos\)", table[0][0], re.I):
+                      continue
+                  standings = []
+                  for row in table[2:]:
+                      if len(row) != 9:
+                          raise ValueError("Fila de clasificacion inesperada")
+                      rank_name = re.fullmatch(r"(\d+)\s*-\s*(.+)", row[0])
+                      if not rank_name or int(rank_name[1]) != len(standings)+1:
+                          raise ValueError("Orden de clasificacion inesperado")
+                      played, won, drawn, lost, absent, gf, ga, points = map(int, row[1:])
+                      if won+drawn+lost != played:
+                          if won+drawn+lost+absent != played:
+                              raise ValueError("Partidos jugados no cuadran")
+                          lost += absent
+                      standings.append(dict(team=team(rank_name[2]), played=played, won=won, drawn=drawn, lost=lost, gf=gf, ga=ga, points=points))
+                  if len(standings) != 8 or {x["team"] for x in standings} != teams:
+                      raise ValueError("Clasificacion incompleta")
+                  if sum(x["gf"] for x in standings) != sum(x["ga"] for x in standings):
+                      raise ValueError("Goles de la clasificacion no cuadran")
+                  return standings
+              raise ValueError("No se encontro la clasificacion definitiva")
+
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch()
+              page = browser.new_page(locale="es-ES")
+              page.goto("https://imd.sevilla.org/apps/jjddmm_resultados/", wait_until="domcontentloaded", timeout=60000)
+              page.locator("#selprov").wait_for(timeout=30000)
+              if page.locator("#selprov").input_value() != "2":
+                  page.locator("#selprov").select_option("2")
+              page.locator("#busqueda").fill("PIONERO")
+              page.locator("#bbuscar").click()
+              page.get_by_role("link", name=re.compile(r"^ATLÉTICO PIONERO\s*$")).click(timeout=30000)
+              identity(page)
+              select_rounds(page)
+              matches = read_matches(tables(page))
+              page.get_by_role("link", name="Consulta de Clasificaciones", exact=True).click()
+              page.get_by_role("cell", name="PNP", exact=True).wait_for(timeout=30000)
+              identity(page)
+              standings = read_standings(tables(page))
+              browser.close()
+
+          path = Path("resultados.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          if data.get("version") != 1 or not isinstance(data.get("leagues"), dict) or "rfaf" not in data["leagues"]:
+              raise ValueError("Formato de resultados.json inesperado; no se modifica")
+          old = data["leagues"].get("imd", {})
+          league = dict(old)
+          league.update(season="2026-2027", group="E-01",
+              updatedAt=datetime.now(timezone.utc).isoformat(),
+              matches=matches, standings=standings)
+          data["leagues"]["imd"] = league
+          path.write_text(json.dumps(data, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+          print(f"IMD correcto: {len(matches)} partidos de {len(teams)} equipos, {len(standings)} filas de clasificacion.")
+          print(f"Marcadores publicados: {sum(m['homeGoals'] is not None for m in matches)}")
+          print(next(s for s in standings if s["team"] == "Atlético Pionero"))
+          PY
+      - name: Guardar solamente datos IMD
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Releer main para no perder actualizaciones RFAF durante la consulta.
+          cp resultados.json /tmp/imd-resultados.json
+          for intento in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("resultados.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          imd = json.loads(Path("/tmp/imd-resultados.json").read_text(encoding="utf-8"))["leagues"]["imd"]
+          data["leagues"]["imd"] = imd
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+          PY
+            git add resultados.json
+            git diff --cached --quiet && exit 0
+            git commit -m "Actualizar resultados IMD"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
