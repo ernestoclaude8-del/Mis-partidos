@@ -1,0 +1,20 @@
+name: Diagnostico IMD
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conexion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Diagnosticar conexion IMD
+        run: |
+          echo "=== DNS ==="
+          timeout 15 getent ahosts imd.sevilla.org || echo "DNS sin respuesta"
+          echo "=== Conexion HTTPS al portal publico ==="
+          curl --silent --show-error --location --max-redirs 3 --connect-timeout 15 --max-time 35 --output /dev/null --write-out 'HTTP: %{http_code}\nIP remota: %{remote_ip}\nDNS: %{time_namelookup}s\nTCP: %{time_connect}s\nTLS: %{time_appconnect}s\nPrimera respuesta: %{time_starttransfer}s\nTotal: %{time_total}s\n' 'https://imd.sevilla.org/apps/jjddmm_resultados/' || echo "La conexion no se completo"
+          echo "=== Fin de diagnostico ==="
