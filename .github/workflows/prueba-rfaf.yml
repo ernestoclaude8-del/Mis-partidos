@@ -3,8 +3,8 @@ name: Prueba RFAF
 on:
   workflow_dispatch:
   schedule:
-     - cron: '17 9,15,21 * * *'
-     timezone: 'Europe/Madrid'
+    - cron: '17 9,15,21 * * *'
+      timezone: 'Europe/Madrid'
 
 permissions:
   contents: write
