@@ -4,52 +4,155 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  comprobar:
+  actualizar:
     runs-on: ubuntu-latest
     timeout-minutes: 8
 
     steps:
+      - uses: actions/checkout@v4
+
       - name: Instalar navegador
         run: |
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium
 
-      - name: Abrir RFAF
+      - name: Obtener clasificacion
         run: |
           python3 - <<'PY'
           from playwright.sync_api import sync_playwright
+          from datetime import datetime, timezone
+          import json
+          import re
+          import unicodedata
+
+          nombres = {
+              "SEVILLAFCSAD": "Sevilla FC",
+              "UDSOLEAB": "Soleá B",
+              "LABARRERACFC": "La Barrera C",
+              "CFPOLIDEPORTIVOALCOSAB": "Poli. Alcosa B",
+              "UDBELLAVISTAB": "Bellavista B",
+              "CDSPORTSPINOMONTANOB": "Pino Montano B",
+              "PDROCIERA": "Rociera",
+              "CENTROHISTORICOAAVVC": "Centro Histórico C",
+              "CDASOCDVANERVIONB": "Nervión B",
+              "CALAVERACFB": "Calavera B",
+              "UDRINCONADAC": "Rinconada C",
+              "SANROQUEBALOMPIEC": "San Roque C",
+              "CDMAIRENAB": "Mairena B",
+              "BORMUJOSGSPORTFSCIUDADINMOBILIARIAC": "Bormujos Gsport C"
+          }
+
+          def normalizar(texto):
+              texto = unicodedata.normalize("NFKD", texto)
+              texto = texto.encode("ascii", "ignore").decode()
+              return re.sub(r"[^A-Z0-9]", "", texto.upper())
 
           with sync_playwright() as p:
               browser = p.chromium.launch(headless=True)
-              page = browser.new_page(locale="es-ES")
-
-              page.goto(
-                  "https://www.rfaf.es/",
-                  wait_until="domcontentloaded",
-                  timeout=60000
+              page = browser.new_page(
+                  locale="es-ES",
+                  viewport={"width": 1920, "height": 1080}
               )
 
+              page.goto("https://www.rfaf.es/",
+                        wait_until="domcontentloaded")
               page.wait_for_timeout(3000)
 
               page.goto(
                   "https://www.rfaf.es/pnfg/NPcd/NFG_VisClasificacion?cod_primaria=1000120&codcompeticion=48466247&codgrupo=48466256&codtemporada=22",
-                  wait_until="domcontentloaded",
-                  timeout=60000
+                  wait_until="domcontentloaded"
               )
 
-              page.wait_for_timeout(5000)
+              page.get_by_text(
+                  re.compile(r"tabla detallada", re.I)
+              ).first.click()
 
-              texto = page.locator("body").inner_text()
+              page.get_by_text(
+                  "Partidos Casa", exact=True
+              ).first.wait_for(timeout=20000)
 
-              print("Pagina final:", page.url.split("?")[0])
-
-              if "POLIDEPORTIVO ALCOSA" in texto.upper():
-                  print("CONEXION CORRECTA")
-              else:
-                  raise SystemExit("Clasificacion no disponible")
+              filas = page.locator("table tr").evaluate_all(
+                  """rows => rows.filter(
+                      r => r.getClientRects().length
+                  ).map(r => Array.from(r.cells)
+                  .filter(c => c.getClientRects().length)
+                  .map(c => c.innerText.trim()))"""
+              )
 
               browser.close()
+
+          tabla = []
+          vistos = set()
+
+          for fila in filas:
+              for i, celda in enumerate(fila):
+                  equipo = nombres.get(normalizar(celda))
+
+                  if not equipo or equipo in vistos:
+                      continue
+
+                  n = [
+                      int(x) for x in fila[i+1:]
+                      if re.fullmatch(r"-?\d+", x)
+                  ]
+
+                  if len(n) < 11:
+                      raise SystemExit("Columnas incompletas")
+
+                  pts, jc, gc, ec, pc, jf, gf, ef, pf, favor, contra = n[:11]
+
+                  if jc != gc+ec+pc or jf != gf+ef+pf:
+                      raise SystemExit("Datos inconsistentes")
+
+                  tabla.append({
+                      "team": equipo,
+                      "played": jc+jf,
+                      "won": gc+gf,
+                      "drawn": ec+ef,
+                      "lost": pc+pf,
+                      "gf": favor,
+                      "ga": contra,
+                      "points": pts
+                  })
+
+                  vistos.add(equipo)
+                  break
+
+          if len(tabla) != 14:
+              raise SystemExit(
+                  f"Clasificacion incompleta: {len(tabla)} equipos"
+              )
+
+          if sum(x["gf"] for x in tabla) != sum(x["ga"] for x in tabla):
+              raise SystemExit("Goles inconsistentes")
+
+          with open("resultados.json", encoding="utf-8") as f:
+              datos = json.load(f)
+
+          ligas = datos.setdefault("leagues", {})
+          anterior = ligas.get("rfaf", {})
+
+          ligas["rfaf"] = {
+              "season": "2026-2027",
+              "group": "9",
+              "updatedAt": datetime.now(timezone.utc).isoformat(),
+              "matches": anterior.get("matches", []),
+              "standings": tabla
+          }
+
+          with open("resultados.json", "w", encoding="utf-8") as f:
+              json.dump(datos, f, ensure_ascii=False, indent=2)
+
+          print("CLASIFICACION CORRECTA: 14 equipos")
           PY
+
+      - name: Guardar resultados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add resultados.json
+          git commit -m "Actualizar clasificacion RFAF" || exit 0
+          git push
