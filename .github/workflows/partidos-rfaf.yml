@@ -1,0 +1,208 @@
+name: Partidos RFAF
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar navegador
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+
+      - name: Obtener partidos
+        run: |
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from datetime import datetime, timezone
+          import json
+
+          nombres = {
+              "SEVILLAFCSAD": "Sevilla FC",
+              "UDSOLEAB": "Soleá B",
+              "LABARRERACFC": "La Barrera C",
+              "CFPOLIDEPORTIVOALCOSAB": "Poli. Alcosa B",
+              "UDBELLAVISTAB": "Bellavista B",
+              "CDSPORTSPINOMONTANOB": "Pino Montano B",
+              "PDROCIERA": "Rociera",
+              "CENTROHISTORICOAAVVC": "Centro Histórico C",
+              "CDASOCDVANERVIONB": "Nervión B",
+              "CALAVERACFB": "Calavera B",
+              "UDRINCONADAC": "Rinconada C",
+              "SANROQUEBALOMPIEC": "San Roque C",
+              "CDMAIRENAB": "Mairena B",
+              "BORMUJOSGSPORTFSCIUDADINMOBILIARIAC": "Bormujos Gsport C"
+          }
+
+          jornada = 12
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page(locale="es-ES")
+              page.goto(
+                  "https://www.rfaf.es/",
+                  wait_until="domcontentloaded"
+              )
+              page.wait_for_timeout(3000)
+
+              page.goto(
+                  f"https://www.rfaf.es/pnfg/NPcd/NFG_CmpJornada?cod_primaria=1000120&CodTemporada=22&CodGrupo=48466256&CodCompeticion=48466247&CodJornada={jornada}",
+                  wait_until="domcontentloaded"
+              )
+              page.wait_for_timeout(3000)
+
+              partidos = page.evaluate(r"""
+              ({nombres, jornada}) => {
+                const normalizar = s => s.normalize('NFD')
+                  .replace(/[\u0300-\u036f]/g, '')
+                  .toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+                const visible = e =>
+                  e.getClientRects().length &&
+                  getComputedStyle(e).visibility !== 'hidden';
+
+                function texto(n) {
+                  if (n.nodeType === 3) return n.textContent;
+                  if (n.nodeType !== 1 || !visible(n) ||
+                      n.matches('script,style,svg')) return '';
+
+                  const pseudo = s => {
+                    const c = getComputedStyle(n,s).content;
+                    const v = c.replace(/^["']|["']$/g,'');
+                    return /^\d+$/.test(v) ? v : '';
+                  };
+
+                  return pseudo('::before') +
+                    Array.from(n.childNodes).map(texto).join('') +
+                    pseudo('::after');
+                }
+
+                let equipos = [...document.querySelectorAll(
+                  'a,span,div,td,p'
+                )].filter(e => visible(e) &&
+                  nombres[normalizar(e.innerText || '')]);
+
+                equipos = equipos.filter(e =>
+                  !equipos.some(x => x !== e && e.contains(x))
+                );
+
+                const partidos = new Map();
+
+                for (const e of equipos) {
+                  let c = e.parentElement;
+
+                  while (c && c !== document.body) {
+                    const dos = equipos.filter(x => c.contains(x));
+
+                    if (dos.length > 2) break;
+
+                    const t = c.innerText || '';
+                    const fecha = t.match(/\b(\d{2})-(\d{2})-(202[67])\b/);
+                    const hora = t.match(/\b([01]\d|2[0-3]):[0-5]\d\b/);
+
+                    if (dos.length === 2 && fecha) {
+                      const home = nombres[normalizar(dos[0].innerText)];
+                      const away = nombres[normalizar(dos[1].innerText)];
+                      if (home === away) break;
+
+                      const marcadores = new Set();
+
+                      for (const x of c.querySelectorAll(
+                        'div,span,strong,b,h3,h4,td,p,i'
+                      )) {
+                        const m = texto(x).trim().match(
+                          /^(\d{1,2})\s*[-–]\s*(\d{1,2})$/
+                        );
+                        if (m) marcadores.add(m[1]+'-'+m[2]);
+                      }
+
+                      if (marcadores.size > 1)
+                        throw new Error('Marcador ambiguo: '+home);
+
+                      const partido = {
+                        round: jornada,
+                        home,
+                        away,
+                        date: fecha[3]+'-'+fecha[2]+'-'+fecha[1]
+                      };
+
+                      if (hora) partido.time = hora[0];
+
+                      if (marcadores.size === 1) {
+                        const [g,v] = [...marcadores][0].split('-').map(Number);
+                        partido.homeGoals = g;
+                        partido.awayGoals = v;
+                      }
+
+                      partidos.set(home+'|'+away, partido);
+                      break;
+                    }
+                    c = c.parentElement;
+                  }
+                }
+
+                return [...partidos.values()];
+              }
+              """, {"nombres": nombres, "jornada": jornada})
+
+              browser.close()
+
+          if len(partidos) != 7:
+              raise SystemExit(
+                  f"Partidos incompletos: {len(partidos)}"
+              )
+
+          esperados = {
+              "Bellavista B": (3, 2),
+              "Bormujos Gsport C": (0, 6),
+              "Poli. Alcosa B": (9, 0),
+              "Calavera B": (1, 1),
+              "San Roque C": (0, 2),
+              "Soleá B": (10, 1),
+              "Centro Histórico C": (1, 7)
+          }
+
+          for partido in partidos:
+              marcador = (
+                  partido.get("homeGoals"),
+                  partido.get("awayGoals")
+              )
+              if esperados.get(partido["home"]) != marcador:
+                  raise SystemExit(
+                      "No coincide: " + partido["home"]
+                  )
+
+          with open("resultados.json", encoding="utf-8") as f:
+              datos = json.load(f)
+
+          liga = datos["leagues"]["rfaf"]
+
+          liga["matches"] = [
+              m for m in liga.get("matches", [])
+              if m["round"] != jornada
+          ] + partidos
+
+          liga["updatedAt"] = datetime.now(timezone.utc).isoformat()
+
+          with open("resultados.json", "w", encoding="utf-8") as f:
+              json.dump(datos, f, ensure_ascii=False, indent=2)
+
+          print("7 PARTIDOS VERIFICADOS CORRECTAMENTE")
+          PY
+
+      - name: Guardar partidos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add resultados.json
+          git commit -m "Actualizar partidos RFAF" || exit 0
+          git push
