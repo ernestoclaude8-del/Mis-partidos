@@ -4,7 +4,7 @@
     "rfaf": {
       "season": "2026-2027",
       "group": "9",
-      "updatedAt": "2027-01-01T20:55:36.943355+00:00",
+      "updatedAt": "2027-01-01T20:56:34.499218+00:00",
       "matches": [
         {
           "round": 11,
@@ -103,7 +103,7 @@
           "date": "2026-12-20",
           "time": "12:00",
           "homeGoals": 1,
-          "awayGoals": 7
+          "awayGoals": 27
         },
         {
           "round": 12,
