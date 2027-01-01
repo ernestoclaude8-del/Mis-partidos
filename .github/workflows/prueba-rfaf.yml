@@ -1,0 +1,47 @@
+name: Prueba RFAF
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar RFAF
+        run: |
+          python3 - <<'PY'
+          import urllib.request
+          import urllib.parse
+          import re
+
+          url = "https://www.rfaf.es/pnfg/NPcd/NFG_CmpResultados_POR_Exe"
+
+          datos = {
+              "IdCelda": "10004140301",
+              "CodGrupo": "48466256",
+              "CodJornada": "11",
+              "buscar_competicion": "1",
+              "N_Ajax": "1"
+          }
+
+          peticion = urllib.request.Request(
+              url,
+              data=urllib.parse.urlencode(datos).encode(),
+              method="POST"
+          )
+
+          with urllib.request.urlopen(peticion, timeout=30) as r:
+              html = r.read().decode("iso-8859-15")
+              print("Estado HTTP:", r.status)
+
+          partidos = len(re.findall(r"font_widgetL", html))
+
+          if partidos != 7 or "48466256" not in html:
+              raise SystemExit("No se pudo verificar la jornada")
+
+          print("CONEXION CORRECTA")
+          print("Partidos encontrados:", partidos)
+          PY
